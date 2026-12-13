@@ -1,0 +1,141 @@
+﻿@model book_store.api.ViewModels.EditProjectViewModel
+
+@{
+    ViewData["Title"] = "Edit Project";
+}
+
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel
+{
+    Title = "Edit Project",
+    Description = "Update the project information and assigned categories.",
+    ActionText = "Back to Projects",
+    ActionController = "Projects",
+    ActionName = "GetAll",
+    ActionButtonClass = "btn btn-outline-secondary"
+})
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+
+                <form asp-controller="Projects"
+                      asp-action="Edit"
+                      asp-route-id="@Model.Id"
+                      method="post">
+
+                    <input type="hidden" asp-for="Id" />
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger mb-4"
+                         role="alert">
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Enter project name"
+                               aria-describedby="nameValidation" />
+                        <span asp-validation-for="Name"
+                              id="nameValidation"
+                              class="text-danger small">
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Enter project description"
+                                  aria-describedby="descriptionValidation"></textarea>
+                        <span asp-validation-for="Description"
+                              id="descriptionValidation"
+                              class="text-danger small">
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ImageUrl" class="form-label fw-semibold"></label>
+                        <input asp-for="ImageUrl"
+                               class="form-control"
+                               placeholder="https://example.com/image.jpg"
+                               aria-describedby="imageUrlValidation" />
+                        <span asp-validation-for="ImageUrl"
+                              id="imageUrlValidation"
+                              class="text-danger small">
+                        </span>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                        {
+                            <div class="mt-2">
+                                <img src="@Model.ImageUrl"
+                                     alt="@Model.Name"
+                                     class="rounded border object-fit-cover"
+                                     style="max-height: 120px;" />
+                            </div>
+                        }
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="CategoryIds" class="form-label fw-semibold d-block"></label>
+
+                        @if (Model.AvailableCategories.Count == 0)
+                        {
+                            <p class="text-muted small mb-0">
+                                No categories found.
+                            </p>
+                        }
+                        else
+                        {
+                            <div class="border rounded p-3 bg-light">
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var category in Model.AvailableCategories)
+                                    {
+                                        var checkboxId = $"category-{category.Id}";
+                                        var isChecked = Model.CategoryIds.Contains(category.Id);
+
+                                                <input class="btn-check"
+                                                       type="checkbox"
+                                                       name="CategoryIds"
+                                                       value="@category.Id"
+                                                       id="@checkboxId"
+                                                       @(isChecked ? "checked" : null) />
+                                                <label class="btn btn-outline-primary rounded-pill px-3 py-1" for="@checkboxId">
+                                                    @category.Name
+                                                </label>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <span asp-validation-for="CategoryIds"
+                              class="text-danger small d-block mt-1">
+                        </span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-controller="Projects"
+                           asp-action="GetById"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary px-4">
+                            Save Changes
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

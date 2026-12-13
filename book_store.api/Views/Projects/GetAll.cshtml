@@ -1,0 +1,333 @@
+﻿@using book_store.api.ViewModels
+@model book_store.api.ViewModels.ProjectListViewModel
+@{
+    ViewData["Title"] = "Projects";
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.SearchQuery) || Model.SelectedCategoryIds.Count > 0;
+}
+
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel
+{
+    Title = "Projects",
+    Description = "Manage projects and their assigned categories.",
+    ActionText = "Create Project",
+    ActionController = "Projects",
+    ActionName = "Create",
+    ActionButtonClass = "btn btn-primary"
+})
+
+<!-- Search & Category Filter -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form asp-controller="Projects"
+              asp-action="GetAll"
+              method="get"
+              class="row g-3 align-items-end">
+
+            <div class="col-12 col-md-5">
+                <label for="searchQuery" class="form-label fw-semibold small">
+                    Search
+                </label>
+                <input type="text"
+                       id="searchQuery"
+                       name="q"
+                       value="@Model.SearchQuery"
+                       class="form-control"
+                       placeholder="Search by name or description..." />
+            </div>
+
+            <div class="col-12 col-md-5">
+                <span class="form-label fw-semibold small d-block">
+                    Categories
+                </span>
+                @if (Model.AvailableCategories.Count == 0)
+                {
+                    <span class="text-muted small">No categories available</span>
+                }
+                else
+                {
+                    <div class="category-filter">
+                    <button type="button"
+                            class="category-arrow"
+                            id="categoryPrev"
+                            aria-label="Previous categories">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+
+                    <div class="category-viewport" id="categoryViewport">
+                        <div class="category-track">
+                            @foreach (var category in Model.AvailableCategories)
+                            {
+                                var isChecked = Model.SelectedCategoryIds.Contains(category.Id);
+                                var checkboxId = $"filter-cat-{category.Id}";
+
+                                <div class="category-item">
+                                    <input class="btn-check"
+                                        type="checkbox"
+                                        name="categories"
+                                        value="@category.Id"
+                                        id="@checkboxId"
+                                        @(isChecked ? "checked" : null) />
+
+                                <label class="btn btn-outline-primary rounded-pill px-3 py-2"
+                                    for="@checkboxId">
+                                    @category.Name
+                                </label>
+                            </div>
+                            }
+                        </div>
+                    </div>
+
+                    <button type="button"
+                            class="category-arrow"
+                            id="categoryNext"
+                            aria-label="Next categories">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+                }
+            </div>
+
+            <div class="col-12 col-md-2 d-flex gap-2 justify-content-md-end">
+                <button type="submit" class="btn btn-primary">
+                    Filter
+                </button>
+                @if (hasFilters)
+                {
+                    <a asp-controller="Projects"
+                       asp-action="GetAll"
+                       class="btn btn-outline-secondary">
+                        Clear
+                    </a>
+                }
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- Projects Table -->
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-semibold mb-0">
+            Project Records
+        </h2>
+
+        <span class="text-muted small">
+            @Model.Projects.Count @(Model.Projects.Count == 1 ? "project" : "projects")
+        </span>
+    </div>
+
+    @if (Model.Projects.Count == 0)
+    {
+        <div class="text-center py-5 px-3">
+            <h3 class="h5 mb-2">
+                @(hasFilters ? "No matching projects" : "No projects yet")
+            </h3>
+
+            <p class="text-muted mb-0">
+                @(hasFilters
+                    ? "Try adjusting your search or category filters."
+                    : "Create a project to get started.")
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="ps-4">Project</th>
+                        <th scope="col">Categories</th>
+                        <th scope="col" class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var project in Model.Projects)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (!string.IsNullOrWhiteSpace(project.ImageUrl))
+                                    {
+                                        <img src="@project.ImageUrl"
+                                             alt="@project.Name"
+                                             class="rounded border object-fit-cover flex-shrink-0"
+                                             style="width: 48px; height: 48px;" />
+                                    }
+                                    <div>
+                                        <a asp-controller="Projects"
+                                           asp-action="GetById"
+                                           asp-route-id="@project.Id"
+                                           class="fw-semibold text-decoration-none">
+                                            @project.Name
+                                        </a>
+                                        <div class="text-muted small text-truncate" style="max-width: 380px;">
+                                            @project.Description
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var categoryName in project.CategoryNames)
+                                    {
+                                        <span class="badge text-bg-light border">
+                                            @categoryName
+                                        </span>
+                                    }
+                                </div>
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-controller="Projects"
+                                       asp-action="GetById"
+                                       asp-route-id="@project.Id"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        Details
+                                    </a>
+
+                                    <a asp-controller="Projects"
+                                       asp-action="Edit"
+                                       asp-route-id="@project.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit
+                                    </a>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteModal"
+                                            data-project-id="@project.Id"
+                                            data-project-name="@project.Name"
+                                            aria-label="Delete @project.Name">
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1"
+     aria-labelledby="deleteModalLabel"
+     aria-describedby="deleteModalDescription"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-semibold" id="deleteModalLabel">
+                    Confirm Deletion
+                </h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p class="mb-2" id="deleteModalDescription">
+                    Are you sure you want to delete
+                    <strong id="projectName"></strong>?
+                </p>
+                <p class="text-muted small mb-0">
+                    This action cannot be undone.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <form asp-controller="Projects"
+                      asp-action="Delete"
+                      method="post"
+                      id="deleteForm">
+                    <input type="hidden"
+                           name="id"
+                           id="deleteProjectId" />
+                    <button type="submit" class="btn btn-danger">
+                        Confirm Delete
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const deleteModal = document.getElementById("deleteModal");
+
+        if (deleteModal) {
+            deleteModal.addEventListener("show.bs.modal", event => {
+                const button = event.relatedTarget;
+                if (!(button instanceof HTMLElement)) {
+                    return;
+                }
+
+                const projectIdInput = document.getElementById("deleteProjectId");
+                const projectNameElement = document.getElementById("projectName");
+
+                if (!projectIdInput || !projectNameElement) {
+                    return;
+                }
+
+                projectIdInput.value = button.dataset.projectId ?? "";
+                projectNameElement.textContent = button.dataset.projectName ?? "";
+            });
+        }
+
+        const viewport = document.getElementById("categoryViewport");
+        const prevButton = document.getElementById("categoryPrev");
+        const nextButton = document.getElementById("categoryNext");
+
+        function updateArrows() {
+            const maxScroll =
+                viewport.scrollWidth - viewport.clientWidth;
+
+            prevButton.disabled = viewport.scrollLeft <= 0;
+            nextButton.disabled =
+                viewport.scrollLeft >= maxScroll - 1;
+        }
+
+        nextButton.addEventListener("click", () => {
+            viewport.scrollBy({
+                left: viewport.clientWidth,
+                behavior: "smooth"
+            });
+        });
+
+        prevButton.addEventListener("click", () => {
+            viewport.scrollBy({
+                left: -viewport.clientWidth,
+                behavior: "smooth"
+            });
+        });
+
+        viewport.addEventListener("scroll", updateArrows);
+        window.addEventListener("resize", updateArrows);
+
+        updateArrows();
+    </script>
+}

@@ -1,5 +1,5 @@
 
-namespace book_store.api.Models;
+namespace book_store.api.ViewModels;
 
 public sealed class PageHeaderViewModel
 {

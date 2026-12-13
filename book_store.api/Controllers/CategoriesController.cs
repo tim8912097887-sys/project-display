@@ -1,6 +1,7 @@
 using book_store.api.Data;
 using book_store.api.Dtos.Category;
 using book_store.api.Models;
+using book_store.api.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -64,6 +65,10 @@ namespace book_store.api.Controllers
 
         public async Task<ActionResult> Edit(Guid id, CancellationToken cancellationToken)
         {
+            if (id == Guid.Empty)
+            {
+                return NotFoundView();
+            }
             var category = await _dbContext.Categories
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
             if (category is null)
@@ -77,7 +82,11 @@ namespace book_store.api.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(Guid id, UpdateCategoryDto updateCategoryDto,  CancellationToken cancellationToken)
         {
-            if (!ModelState.IsValid || id == Guid.Empty)
+            if (id == Guid.Empty)
+            {
+                return NotFoundView();
+            }
+            if (!ModelState.IsValid)
             {
                 return View(updateCategoryDto);
             }
@@ -128,6 +137,7 @@ namespace book_store.api.Controllers
             {
                 return NotFoundView();
             }
+
             var category = await _dbContext.Categories
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
             if (category is null)
@@ -142,7 +152,13 @@ namespace book_store.api.Controllers
         private ViewResult NotFoundView()
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
-            return View("~/Views/Shared/NotFound.cshtml");
+            var vm = new NotFoundPageViewModel
+                {
+                    Domain = "Category",
+                    ActionController = "Categories",
+                    ActionName = nameof(GetAll)
+                };
+            return View("~/Views/Shared/NotFound.cshtml", vm);
         }
     }
 }
