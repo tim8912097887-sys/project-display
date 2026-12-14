@@ -1,0 +1,101 @@
+﻿@model book_store.api.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel
+{
+    Title = "Create Account",
+    Description = "Create an account to start managing your projects.",
+    ActionText = "Already have an account? Login",
+    ActionController = "Account",
+    ActionName = "Login",
+    ActionButtonClass = "btn btn-outline-secondary"
+})
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+
+                <form asp-controller="Accounts"
+                      asp-action="Register"
+                      method="post">
+
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger mb-4"
+                         role="alert">
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Email"
+                               class="form-label fw-semibold">
+                        </label>
+
+                        <input asp-for="Email"
+                               class="form-control"
+                               type="email"
+                               placeholder="Enter your email"
+                               autocomplete="email" />
+
+                        <span asp-validation-for="Email"
+                              class="text-danger small">
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Password"
+                               class="form-label fw-semibold">
+                        </label>
+
+                        <input asp-for="Password"
+                               class="form-control"
+                               placeholder="Enter your password"
+                               autocomplete="new-password"
+                               aria-describedby="passwordValidation"
+                                />
+
+                        <span asp-validation-for="Password"
+                              id="passwordValidation"
+                              class="text-danger small">
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ConfirmPassword"
+                               class="form-label fw-semibold">
+                        </label>
+
+                        <input asp-for="ConfirmPassword"
+                               class="form-control"
+                               placeholder="Confirm your password"
+                               autocomplete="new-password"
+                               aria-describedby="confirmPasswordValidation"
+                                />
+
+                        <span asp-validation-for="ConfirmPassword"
+                              id="confirmPasswordValidation"
+                              class="text-danger small">
+                        </span>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit"
+                                class="btn btn-primary px-4">
+                            Create Account
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

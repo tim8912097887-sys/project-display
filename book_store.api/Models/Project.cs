@@ -9,4 +9,5 @@ public class Project
 
    public string? ImageUrl { get; set; }
 
+   public string OwnerId { get; set; } = string.Empty;
 }

@@ -1,9 +1,10 @@
 using book_store.api.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace book_store.api.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options): DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options): IdentityDbContext<ApplicationUser>(options)
 {
      public DbSet<Category> Categories => Set<Category>();
      public DbSet<Project> Projects => Set<Project>();
@@ -53,6 +54,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options): DbContext(opt
 
             entity.Property(p => p.ImageUrl)
                   .HasMaxLength(250);
+
+            entity.Property(p => p.OwnerId)
+                  .HasMaxLength(450)
+                  .IsRequired();
+                  
+            entity.HasOne<ApplicationUser>()
+                  .WithMany()
+                  .HasForeignKey(p => p.OwnerId)
+                  .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<ProjectCategories>(entity =>

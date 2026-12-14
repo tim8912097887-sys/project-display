@@ -1,13 +1,16 @@
+using book_store.api.Constants;
 using book_store.api.Data;
 using book_store.api.Dtos.Category;
 using book_store.api.Models;
 using book_store.api.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace book_store.api.Controllers
 {
+    [Authorize(Roles = AppRoles.Admin)]
     public class CategoriesController(AppDbContext dbContext) : Controller
     {
         private readonly AppDbContext _dbContext = dbContext;

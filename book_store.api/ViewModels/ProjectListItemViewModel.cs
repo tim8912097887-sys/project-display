@@ -9,5 +9,7 @@ public sealed class ProjectListItemViewModel
     public string Description { get; set; } = string.Empty;
     public string? ImageUrl { get; set; }
     public List<string> CategoryNames { get; set; } = [];
+
+     public bool CanManage { get; set; }
 }
 

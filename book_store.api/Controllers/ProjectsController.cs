@@ -3,18 +3,27 @@ using Microsoft.AspNetCore.Mvc;
 using book_store.api.Models;
 using Microsoft.EntityFrameworkCore;
 using book_store.api.ViewModels;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 
 namespace book_store.api.Controllers
 {
-    public class ProjectsController(AppDbContext dbContext) : Controller
+    public class ProjectsController(
+        AppDbContext dbContext,
+        UserManager<ApplicationUser> userManager
+    ) : Controller
 {
     private readonly AppDbContext _dbContext = dbContext;
+
+    private readonly UserManager<ApplicationUser> _userManager =
+        userManager;
 
     public async Task<ActionResult> GetAll(
         List<Guid>? categories,
         string? q,
         CancellationToken cancellationToken)
     {
+        var currentUserId = _userManager.GetUserId(User);
         var query = _dbContext.Projects.AsNoTracking();
 
         // Keyword filter
@@ -78,7 +87,8 @@ namespace book_store.api.Controllers
                 Name = p.Name,
                 Description = p.Description,
                 ImageUrl = p.ImageUrl,
-                CategoryNames = categoriesByProject.GetValueOrDefault(p.Id) ?? []
+                CategoryNames = categoriesByProject.GetValueOrDefault(p.Id) ?? [],
+                CanManage = currentUserId is not null && p.OwnerId == currentUserId
             }).ToList()
         };
 
@@ -91,6 +101,8 @@ namespace book_store.api.Controllers
         {
             return NotFoundView();
         }
+
+        var currentUserId = _userManager.GetUserId(User);
 
         var project = await _dbContext.Projects
             .AsNoTracking()
@@ -122,12 +134,15 @@ namespace book_store.api.Controllers
             Name = project.Name,
             Description = project.Description,
             ImageUrl = project.ImageUrl,
-            Categories = assignedCategories
+            Categories = assignedCategories,
+            CanManage = currentUserId is not null
+                        && project.OwnerId == currentUserId
         };
 
         return View(vm);
     }
 
+    [Authorize]
     public async Task<ActionResult> Create(CancellationToken cancellationToken)
     {
         var vm = new CreateProjectViewModel
@@ -139,6 +154,7 @@ namespace book_store.api.Controllers
     }
 
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<ActionResult> Create(
         CreateProjectViewModel vm,
@@ -168,7 +184,8 @@ namespace book_store.api.Controllers
             Description = vm.Description.Trim(),
             ImageUrl = string.IsNullOrWhiteSpace(vm.ImageUrl)
                 ? null
-                : vm.ImageUrl.Trim()
+                : vm.ImageUrl.Trim(),
+            OwnerId = _userManager.GetUserId(User)!
         };
 
         await _dbContext.Projects.AddAsync(project, cancellationToken);
@@ -186,6 +203,7 @@ namespace book_store.api.Controllers
         return RedirectToAction(nameof(GetAll));
     }
 
+    [Authorize]
     public async Task<ActionResult> Edit(Guid id, CancellationToken cancellationToken)
     {
         if (id == Guid.Empty)
@@ -195,12 +213,14 @@ namespace book_store.api.Controllers
 
         var project = await _dbContext.Projects
             .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == _userManager.GetUserId(User), cancellationToken);
 
         if (project == null)
         {
             return NotFoundView();
         }
+
+
 
         var selectedCategoryIds = await _dbContext.ProjectCategories
             .AsNoTracking()
@@ -233,20 +253,19 @@ namespace book_store.api.Controllers
             return NotFoundView();
         }
 
+        var project = await _dbContext.Projects
+                    .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == _userManager.GetUserId(User), cancellationToken);
+
+        if (project == null)
+        {
+            return NotFoundView();
+        }
         vm.Id = id;
 
         if (!ModelState.IsValid)
         {
             vm.AvailableCategories = await GetAvailableCategoriesAsync(cancellationToken);
             return View(vm);
-        }
-
-        var project = await _dbContext.Projects
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-
-        if (project == null)
-        {
-            return NotFoundView();
         }
 
         var distinctCategoryIds = vm.CategoryIds.Distinct().ToList();
@@ -285,6 +304,7 @@ namespace book_store.api.Controllers
     }
 
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<ActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
@@ -294,7 +314,7 @@ namespace book_store.api.Controllers
         }
 
         var project = await _dbContext.Projects
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+                    .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == _userManager.GetUserId(User), cancellationToken);
 
         if (project == null)
         {

@@ -190,7 +190,7 @@
                                        class="btn btn-sm btn-outline-secondary">
                                         Details
                                     </a>
-
+                                    @if (project.CanManage) {
                                     <a asp-controller="Projects"
                                        asp-action="Edit"
                                        asp-route-id="@project.Id"
@@ -207,6 +207,7 @@
                                             aria-label="Delete @project.Name">
                                         Delete
                                     </button>
+                                    }
                                 </div>
                             </td>
                         </tr>

@@ -8,4 +8,6 @@ public sealed class ProjectDetailsViewModel
     public string Description { get; set; } = string.Empty;
     public string? ImageUrl { get; set; }
     public List<CategoryOptionViewModel> Categories { get; set; } = [];
+
+    public bool CanManage { get; set; }
 }

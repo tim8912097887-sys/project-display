@@ -75,6 +75,7 @@
                     </div>
                 }
 
+                @if (@Model.CanManage) {
                 <div class="d-flex justify-content-end gap-2 pt-3 border-top">
                     <a asp-controller="Projects"
                        asp-action="Edit"
@@ -90,13 +91,14 @@
                         Delete
                     </button>
                 </div>
-
+                }
             </div>
         </div>
     </div>
 </div>
 
 <!-- Delete Confirmation Modal -->
+@if (@Model.CanManage) {
 <div class="modal fade"
      id="deleteModal"
      tabindex="-1"
@@ -149,3 +151,4 @@
     </div>
 
 </div>
+}

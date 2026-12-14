@@ -1,0 +1,39 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+}
+
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel
+{
+    Title = "Access Denied",
+    Description = "You do not have permission to access this resource.",
+    ActionText = "Back to Projects",
+    ActionController = "Projects",
+    ActionName = "GetAll",
+    ActionButtonClass = "btn btn-outline-secondary"
+})
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5 text-center">
+
+                <i class="bi bi-shield-lock fs-1 text-danger"></i>
+
+                <h2 class="h5 fw-semibold mt-3">
+                    Permission Required
+                </h2>
+
+                <p class="text-muted mb-4">
+                    Your account does not have the required permissions.
+                </p>
+
+                <a asp-controller="Projects"
+                   asp-action="GetAll"
+                   class="btn btn-primary px-4">
+                    Back to Projects
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>
